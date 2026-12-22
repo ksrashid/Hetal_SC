@@ -1,47 +1,85 @@
-# HETAL: Efficient Privacy-preserving Transfer Learning with Homomorphic Encryption
+# HETAL on Speech Commands: A Modified Version
 
 ![Overall protocol of HETAL](hetal_protocol.png "HETAL")
 
-Official repository for **HETAL: Efficient Privacy-preserving Transfer Learning with Homomorphic Encryption (ICML'23 Oral)** by [Seewoo Lee](https://seewoo5.github.io/)<sup>1*</sup>, Garam Lee<sup>2</sup>, [Jung Woo Kim](https://www.linkedin.com/in/jung-woo-kim-9a522469/)<sup>2</sup>, [Junbum Shin](https://www.linkedin.com/in/junbum-shin-8bb3a3247/)<sup>2</sup>, and [Mun-Kyu Lee](http://ucs.inha.ac.kr/)<sup>3**</sup>.
+This project is a modified version of the official repository for **HETAL: Efficient Privacy-preserving Transfer Learning with Homomorphic Encryption (ICML'23 Oral)** by [Seewoo Lee](https://seewoo5.github.io/)<sup>1*</sup>, Garam Lee<sup>2</sup>, [Jung Woo Kim](https://www.linkedin.com/in/jung-woo-kim-9a522469/)<sup>2</sup>, [Junbum Shin](https://www.linkedin.com/in/junbum-shin-8bb3a3247/)<sup>2</sup>, and [Mun-Kyu Lee](http://ucs.inha.ac.kr/)<sup>3**</sup>.
 
 <sup>1</sup>University of California, Berkeley <sup>2</sup>[CryptoLab](https://www.cryptolab.co.kr/en/home/) <sup>3</sup>Inha University
 
 \* Work done at CryptoLab
 
-** Corresponding author
+\*\* Corresponding author
 
-You can read the paper here: [PMLR Link](https://proceedings.mlr.press/v202/lee23m.html)
+Paper: [PMLR](https://proceedings.mlr.press/v202/lee23m.html). For updates after publication, see the [arXiv version](https://arxiv.org/abs/2403.14111).
 
-For the updates after publication, see arXiv version: [arXiv Link](https://arxiv.org/abs/2403.14111)
+**This version adds an experiment comparing plaintext and encrypted training on 10 keywords from Google Speech Commands. HETAL itself is the work of the authors above.**
 
-**This repository uses CPU version of HEaaN library. To use GPU acceleration, please contact stat@cryptolab.co.kr.**
-
+**This repository uses the CPU version of the HEaaN library. To use GPU acceleration, please contact stat@cryptolab.co.kr.**
 
 ## Installation
 
 ### Requirements
 
-* OS: Linux
+* OS: Linux (x86_64)
 * Python: 3.8
-* Recommended Memory: 32GB (Minimum : 16GB)
+* Recommended memory: 32GB (minimum: 16GB)
 
-First install [pipenv](https://pipenv.pypa.io/en/latest/). Then run the following shell commands.
-All the required packages including `heaan` and `heaan_sdk` will be installed using existing `whl` files (`heaan_sdk-0.2.0-cp38-cp38-linux_x86_64.whl` and `heaan-0.1.0+cpu-cp38-cp38-linux_x86_64.whl`).
+Run all commands from the repository root. This installs pipenv locally, then all required packages, including `heaan` and `heaan_sdk` from the included `whl` files.
+
+```bash
+python3.8 -m venv .tools/pipenv
+.tools/pipenv/bin/pip install pipenv
+.tools/pipenv/bin/pipenv install
 ```
-pipenv --python 3.8
-pipenv shell
-pipenv install
+
+## Speech Commands experiment
+
+### Prepare the data
+
+Remove any old `.npy` files:
+
+```bash
+rm -f src/hetal/data/speechcommands/*.npy
 ```
 
-## How to use
+Download Speech Commands, select the keywords and save the `.npy` files:
 
-See `README.md` files in `src/hetal` and `src/benchmark` directories for guides.
+```bash
+.tools/pipenv/bin/pipenv run python src/hetal/data/speechcommands.py
+```
 
+### Plaintext training
+
+```bash
+.tools/pipenv/bin/pipenv run python src/hetal/run.py --data speechcommands --batch_size 128 --num_epoch 20
+```
+
+### Encrypted training
+
+This took about 9.6 hours on a CPU in our run.
+
+```bash
+.tools/pipenv/bin/pipenv run python src/hetal/run.py --data speechcommands --encrypted_train --batch_size 128 --num_epoch 20
+```
+
+### Learning rate sweep (plaintext)
+
+```bash
+for lr in 1.0 0.5 0.3 0.2 0.15 0.1 0.05 0.03 0.02; do
+  echo "=== lr $lr ==="
+  .tools/pipenv/bin/pipenv run python src/hetal/run.py --data speechcommands --lr $lr --num_epoch 40 --batch_size 128 2>&1 | grep -E "EPOCH 40 VALIDATION LOSS|Test accuracy"
+done
+```
+
+## Other experiments
+
+See the `README.md` files in `src/hetal` and `src/benchmark`.
 
 ## Citation
 
-Use the following Bibtex entry for citation.
-```
+Use the following BibTeX entry for citation.
+
+```bibtex
 @article{lee2023hetal,
   title={HETAL: Efficient Privacy-preserving Transfer Learning with Homomorphic Encryption},
   author={Lee, Seewoo and Lee, Garam and Kim, Jung Woo and Shin, Junbum and Lee, Mun-Kyu},
@@ -52,9 +90,8 @@ Use the following Bibtex entry for citation.
 
 ## License
 
-This is available for the non-commercial purpose only. See `LICENSE` for details.
-
+This is available for non-commercial purposes only. See `LICENSE` for details.
 
 ## AutoFHE
 
-HETAL is now integrated into CryptoLab's new product, **AutoFHE**. It is available in [autofhe.com](https://autofhe.com/).
+HETAL is now integrated into CryptoLab's new product, **AutoFHE**. It is available at [autofhe.com](https://autofhe.com/).
