@@ -24,13 +24,27 @@ Paper: [PMLR](https://proceedings.mlr.press/v202/lee23m.html). For updates after
 * Python: 3.8
 * Recommended memory: 32GB (minimum: 16GB)
 
-Run all commands from the repository root. This installs pipenv locally, then all required packages, including `heaan` and `heaan_sdk` from the included `whl` files.
+Run all commands from the repository root.
+
+If you don't have Python 3.8, [uv](https://docs.astral.sh/uv/) can install it without changing your system Python:
 
 ```bash
-python3.8 -m venv .tools/pipenv
-.tools/pipenv/bin/pip install pipenv
-.tools/pipenv/bin/pipenv install
+curl -LsSf https://astral.sh/uv/install.sh | sh   # skip if you already have uv
+source ~/.local/bin/env
+uv python install 3.8
 ```
+
+Install pipenv locally, then the project dependencies:
+
+```bash
+uv venv --python 3.8 --seed .tools/pipenv
+.tools/pipenv/bin/pip install pipenv
+mkdir -p .tools/wheels
+cp heaan_sdk-0.2.0-cp38-cp38-linux_x86_64.whl .tools/wheels/   # path expected by Pipfile
+.tools/pipenv/bin/pipenv install --python "$(uv python find 3.8)"
+```
+
+If you already have Python 3.8 and don't want uv, create the environment with `python3.8 -m venv .tools/pipenv` and drop the `--python` option from the last command.
 
 ## Speech Commands experiment
 
@@ -47,6 +61,16 @@ Download Speech Commands, select the keywords and save the `.npy` files:
 ```bash
 .tools/pipenv/bin/pipenv run python src/hetal/data/speechcommands.py
 ```
+
+### Generate keys (first run only)
+
+A fresh clone has no HEaaN keys. Plaintext runs need them too, so add `--generate_keys` to your first run:
+
+```bash
+.tools/pipenv/bin/pipenv run python src/hetal/run.py --data speechcommands --batch_size 128 --num_epoch 20 --generate_keys
+```
+
+The keys are saved in `keys/`, and later runs load them without the flag. This folder contains your secret key, so do not commit it.
 
 ### Plaintext training
 
