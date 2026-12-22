@@ -10,6 +10,7 @@ DATA_LIST = [
     "cifar10",
     "dermamnist",
     "face-mask-detection",
+    "speechcommands",
 ]
 
 DATA_NUM_CLASSES = {
@@ -18,6 +19,7 @@ DATA_NUM_CLASSES = {
     "cifar10": 10,
     "dermamnist": 7,
     "face-mask-detection": 3,
+    "speechcommands": 10,
 }
 
 file_dir = Path(__file__).resolve().parent

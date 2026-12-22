@@ -8,6 +8,7 @@ LEARNING_RATE = {
     "dermamnist": 0.3,
     "dermamnist_large": 0.03,
     "snips": 1.0,
+    "speechcommands": 0.2,
 }
 
 BATCH_SIZE = {
@@ -20,6 +21,7 @@ BATCH_SIZE = {
     "dermamnist": 1024,
     "dermamnist_large": 1024,
     "snips": 1024,
+    "speechcommands": 256,
 }
 
 NUM_EPOCH = {
@@ -32,6 +34,7 @@ NUM_EPOCH = {
     "dermamnist": 23,
     "dermamnist_large": 15,
     "snips": 14,
+    "speechcommands": 40,
 }
 
 
